@@ -89,7 +89,7 @@ Fallback `sysfs` (`/sys/devices/virtual/msm_camera_flash/camera_flash_set/camera
 ## 2. Состав проекта
 
 ```
-ppt-flashlight/
+ptt-flashlight/
 ├── app/src/main/assets/xposed_init          точка входа классического Xposed
 ├── app/src/main/java/com/pptflashlight/
 │   ├── XposedInit.java                      IXposedHookLoadPackage, фильтр system_server
@@ -104,7 +104,7 @@ ppt-flashlight/
 │   ├── Const.java, L.java                   имена и лог с TAG PTTFlashlight
 ├── app/src/test/java/com/pptflashlight/HoldDetectorTest.java
 ├── app/libs/xposed-api-82.jar               классический Xposed API (compileOnly)
-├── keystore/ppt-flashlight.jks              личный ключ подписи (в git не входит, см. §3)
+├── keystore/ptt-flashlight.jks              личный ключ подписи (в git не входит, см. §3)
 └── build.gradle, settings.gradle, gradle.properties
 ```
 
@@ -116,12 +116,12 @@ ppt-flashlight/
 
 ```bash
 export ANDROID_HOME=/path/to/android-sdk
-cd ppt-flashlight
+cd ptt-flashlight
 ./gradlew :app:testReleaseUnitTest :app:assembleRelease
 # → app/build/outputs/apk/release/app-release.apk (подписан ключом из keystore/)
 ```
 
-Ключ подписи (`keystore/ppt-flashlight.jks`) и его пароль в репозиторий не входят — это
+Ключ подписи (`keystore/ptt-flashlight.jks`) и его пароль в репозиторий не входят — это
 секрет. Если ключа нет, сборка проходит, но APK остаётся неподписанным. Чтобы подписать,
 положите ключ в `keystore/` и передайте пароль одним из способов:
 
@@ -137,7 +137,7 @@ Alias ключа — `pptflashlight`; сам пароль в репозитор�
 (`INSTALL_FAILED_UPDATE_INCOMPATIBLE`), придётся удалять приложение и активировать модуль заново.
 
 Требуется JDK 17 и Android SDK (compileSdk 34, build-tools 34+; `targetSdk 25`,
-`minSdk 23`). Android Studio: открыть папку `ppt-flashlight` как проект.
+`minSdk 23`). Android Studio: открыть папку `ptt-flashlight` как проект.
 
 ---
 
@@ -300,13 +300,13 @@ PBMC — универсальный комбайн (цепочки действ�
 | Файл | Что это |
 |---|---|
 | `dist/PTTFlashlight-1.2.apk` | готовый подписанный модуль (v1+v2 подписи), ставить через `adb install -r` |
-| `dist/ppt-flashlight-source.zip` | полный проект Android Studio: исходники, тесты, `gradlew`, `assets/xposed_init`, `libs/xposed-api-82.jar` |
-| `keystore/ppt-flashlight.jks` | ключ подписи (alias и пароль `pptflashlight`). В репозиторий **не** попадает (`.gitignore`): это ключ, а не исходник. Нужен, чтобы обновления ставились поверх без переустановки |
+| `dist/ptt-flashlight-source.zip` | полный проект Android Studio: исходники, тесты, `gradlew`, `assets/xposed_init`, `libs/xposed-api-82.jar` |
+| `keystore/ptt-flashlight.jks` | ключ подписи (alias и пароль `pptflashlight`). В репозиторий **не** попадает (`.gitignore`): это ключ, а не исходник. Нужен, чтобы обновления ставились поверх без переустановки |
 
 Пересборка:
 
 ```bash
-unzip ppt-flashlight-source.zip -d ppt-flashlight && cd ppt-flashlight
+unzip ptt-flashlight-source.zip -d ptt-flashlight && cd ptt-flashlight
 echo "sdk.dir=/path/to/Android/Sdk" > local.properties
 ./gradlew testReleaseUnitTest assembleRelease
 adb install -r app/build/outputs/apk/release/app-release.apk
@@ -319,7 +319,7 @@ adb install -r app/build/outputs/apk/release/app-release.apk
 В версии 1.1 убрана единственная реально опасная вещь в модуле: `sendBroadcast()` из
 `interceptKeyBeforeQueueing` выполнялся в потоке диспетчера ввода, т.е. с захваченным
 множеством системных блокировок и с синхронным вызовом в ActivityManager. Теперь broadcast
-отправляется из отдельного рабочего потока (`ppt-flashlight-toggle`), а в хуке остаются только
+отправляется из отдельного рабочего потока (`ptt-flashlight-toggle`), а в хуке остаются только
 арифметика по времени и запись в лог. Установка хука сделана идемпотентной.
 
 Но перезагрузки могли быть и не из-за модуля (Magisk 23 + Xposed 89.3 на 7.1.2 после включения

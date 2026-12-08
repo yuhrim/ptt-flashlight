@@ -10,8 +10,8 @@ android {
         applicationId "com.pptflashlight"
         minSdk 23                 // target device runs Android 7.1.2 / API 25
         targetSdk 25
-        versionCode 3
-        versionName "1.2"
+        versionCode 4
+        versionName "1.3"
     }
 
     compileOptions {
@@ -20,9 +20,9 @@ android {
     }
 
     // The signing key and its password are not part of the repository (keystore/ is gitignored).
-    // Provide them locally: keystore/ppt-flashlight.jks plus -PPPT_KEYSTORE_PASSWORD=... (or the
+    // Provide them locally: keystore/ptt-flashlight.jks plus -PPPT_KEYSTORE_PASSWORD=... (or the
     // environment variables below). Without them the release APK is simply left unsigned.
-    def keystoreFile = rootProject.file('keystore/ppt-flashlight.jks')
+    def keystoreFile = rootProject.file('keystore/ptt-flashlight.jks')
     def keystorePassword = project.findProperty('PPT_KEYSTORE_PASSWORD')
             ?: System.getenv('PPT_KEYSTORE_PASSWORD')
     def keyAliasName = project.findProperty('PPT_KEY_ALIAS') ?: 'pptflashlight'

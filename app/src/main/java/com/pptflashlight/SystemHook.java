@@ -72,7 +72,7 @@ final class SystemHook {
         }
         L.i("hooked " + INPUT_MANAGER_SERVICE + "." + HOOK_METHOD + " ("
                 + hooks.size() + " overload(s))");
-        HandlerThread worker = new HandlerThread("ppt-flashlight-toggle");
+        HandlerThread worker = new HandlerThread("ptt-flashlight-toggle");
         worker.start();
         toggleHandler = new Handler(worker.getLooper());
         ModuleConfig.start(resolver());

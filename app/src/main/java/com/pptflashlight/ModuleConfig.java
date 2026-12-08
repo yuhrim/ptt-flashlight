@@ -64,7 +64,7 @@ public final class ModuleConfig {
             public void run() {
                 refreshLoop(resolver);
             }
-        }, "ppt-flashlight-config");
+        }, "ptt-flashlight-config");
         thread.setDaemon(true);
         thread.start();
     }
