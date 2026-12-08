@@ -54,8 +54,8 @@ public final class MainActivity extends Activity {
 
         hint.setText("The hook runs inside system_server. Check it with:\n\n"
                 + "adb logcat -s " + Const.TAG + "\n\n"
-                + "Expected after a long press: \"PPT down\", \"PPT held long enough\", then the"
-                + " torch result. If the PPT key is not recognized, look for the \"seen key"
+                + "Expected after a long press: \"PTT down\", \"PTT held long enough\", then the"
+                + " torch result. If the PTT key is not recognized, look for the \"seen key"
                 + " keycode=... scanCode=...\" line and enter those numbers here.");
 
         requestCameraIfNeeded();

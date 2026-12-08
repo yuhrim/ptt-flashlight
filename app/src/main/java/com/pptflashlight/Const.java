@@ -3,7 +3,7 @@ package com.pptflashlight;
 /** Names shared by the system_server hook and the app process. Must match the manifest. */
 public final class Const {
 
-    public static final String TAG = "PPTFlashlight";
+    public static final String TAG = "PTTFlashlight";
 
     public static final String PACKAGE = "com.pptflashlight";
     public static final String RECEIVER = PACKAGE + ".TorchReceiver";

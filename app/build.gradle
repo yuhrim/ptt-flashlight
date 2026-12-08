@@ -10,8 +10,8 @@ android {
         applicationId "com.pptflashlight"
         minSdk 23                 // target device runs Android 7.1.2 / API 25
         targetSdk 25
-        versionCode 2
-        versionName "1.1"
+        versionCode 3
+        versionName "1.2"
     }
 
     compileOptions {

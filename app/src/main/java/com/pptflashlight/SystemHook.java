@@ -16,15 +16,15 @@ import de.robv.android.xposed.XposedHelpers;
 
 /**
  * Hooks {@code com.android.server.input.InputManagerService.interceptKeyBeforeQueueing} inside
- * system_server and turns a long PPT press into one flashlight toggle.
+ * system_server and turns a long PTT press into one flashlight toggle.
  *
  * <p>Android 7.1.2 declares it as
  * {@code private int interceptKeyBeforeQueueing(KeyEvent event, int policyFlags)}; the native
  * dispatcher calls it from {@code InputDispatcher::notifyKey} for every physical key event
  * <em>before</em> the interactive-state checks, so it also fires with the screen off.
  *
- * <p>The hook is passive by default except for the PPT key: the original method still runs for
- * every other key, and its return value is replaced with 0 (do not pass to user) only for the PPT
+ * <p>The hook is passive by default except for the PTT key: the original method still runs for
+ * every other key, and its return value is replaced with 0 (do not pass to user) only for the PTT
  * key while suppression is enabled.
  */
 final class SystemHook {
@@ -113,7 +113,7 @@ final class SystemHook {
                 report(result, config, event);
 
                 if (config.suppress) {
-                    // Swallow the PPT key so the stock handler does not also act on it.
+                    // Swallow the PTT key so the stock handler does not also act on it.
                     param.setResult(ACTION_PASS_TO_USER);
                 }
             } catch (Throwable t) {
@@ -141,18 +141,18 @@ final class SystemHook {
             KeyEvent event) {
         switch (result) {
             case SHORT_PRESS:
-                L.i("PPT short press ignored (threshold " + config.holdMs + " ms)");
+                L.i("PTT short press ignored (threshold " + config.holdMs + " ms)");
                 break;
             case LONG_PRESS_TOGGLE:
                 toggleTorch();
                 break;
             case STALE_RESET:
-                L.w("PPT press older than " + HoldDetector.MAX_HOLD_MS
+                L.w("PTT press older than " + HoldDetector.MAX_HOLD_MS
                         + " ms, state reset without toggling");
                 break;
             default:
                 if (event.getAction() == KeyEvent.ACTION_DOWN) {
-                    L.i("PPT down (keycode " + event.getKeyCode() + ", scanCode "
+                    L.i("PTT down (keycode " + event.getKeyCode() + ", scanCode "
                             + event.getScanCode() + "), waiting for release");
                 }
                 break;
@@ -160,7 +160,7 @@ final class SystemHook {
     }
 
     private static void toggleTorch() {
-        L.i("PPT held long enough, toggling flashlight (off the input thread)");
+        L.i("PTT held long enough, toggling flashlight (off the input thread)");
         Handler handler = toggleHandler;
         if (handler != null && handler.post(new Runnable() {
             @Override
@@ -184,7 +184,7 @@ final class SystemHook {
     }
 
     /**
-     * Logs each distinct non-PPT key once, so the user can find the real keycode of the PPT button
+     * Logs each distinct non-PTT key once, so the user can find the real keycode of the PTT button
      * if the vendor ROM maps it differently. Never logs volume/power keys repeatedly.
      */
     private static void noteForeignKey(int keyCode, int scanCode) {
@@ -198,9 +198,9 @@ final class SystemHook {
             }
         }
         L.i("seen key keycode=" + keyCode + " scanCode=" + scanCode
-                + " (not the configured PPT key " + ModuleConfig.KEY_KEYCODE
+                + " (not the configured PTT key " + ModuleConfig.KEY_KEYCODE
                 + " - set 'settings put global " + ModuleConfig.KEY_KEYCODE + " <keycode>' if this"
-                + " is the PPT button)");
+                + " is the PTT button)");
     }
 
     static ContentResolver resolver() {

@@ -76,8 +76,8 @@ public final class TorchService extends Service {
                 new Intent(this, MainActivity.class), PendingIntent.FLAG_UPDATE_CURRENT);
         return new Notification.Builder(this)
                 .setSmallIcon(android.R.drawable.ic_menu_camera)
-                .setContentTitle("Flashlight on")
-                .setContentText("Hold PPT to turn it off")
+                .setContentTitle("Фонарик включён")
+                .setContentText("Удерживать красную кнопку для выключения")
                 .setOngoing(true)
                 .setContentIntent(content)
                 .build();

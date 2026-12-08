@@ -155,7 +155,7 @@ public final class ModuleConfig {
         }
 
         /**
-         * True if this key event is the PPT button.
+         * True if this key event is the PTT button.
          *
          * <p>The Android keycode is used when the platform mapped the key; the linux scan code is
          * used as well because a key that is absent from the device's key layout arrives as

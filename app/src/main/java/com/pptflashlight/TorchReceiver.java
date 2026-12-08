@@ -21,7 +21,7 @@ public final class TorchReceiver extends BroadcastReceiver {
             TorchService.enqueue(context, TorchService.CMD_OFF);
         } else if (Intent.ACTION_BOOT_COMPLETED.equals(action)) {
             // Proof in logcat that the module is loaded again after a reboot.
-            L.i("boot completed - PPT Flashlight is active");
+            L.i("boot completed - PTT Flashlight is active");
         }
     }
 }

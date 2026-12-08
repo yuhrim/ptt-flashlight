@@ -12,7 +12,7 @@
         <TextView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:text="PPT Flashlight"
+            android:text="PTT Flashlight"
             android:textSize="22sp"
             android:textStyle="bold" />
 
@@ -40,7 +40,7 @@
             android:id="@+id/cbSuppress"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:text="Swallow the PPT key (default: off)" />
+            android:text="Swallow the PTT key (default: off)" />
 
         <CheckBox
             android:id="@+id/cbSysfs"

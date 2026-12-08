@@ -1,7 +1,7 @@
-# PPT Flashlight
+# PTT Flashlight
 
 Xposed-модуль для **Kyocera DuraForce Pro (KYOCERA E6810, Android 7.1.2, API 25)**:
-длительное удержание физической кнопки **PPT** (linux-код `KEY_SEND`, `/dev/input/event6`)
+длительное удержание физической кнопки **PTT** (linux-код `KEY_SEND`, `/dev/input/event6`)
 переключает фонарик. Короткое нажатие игнорируется.
 
 Классический Xposed API (SDK 25), без LSPosed-зависимостей, без BusyBox.
@@ -48,7 +48,7 @@ com.android.server.input.InputManagerService
 
 ### Распознавание кнопки
 
-Устройство отдаёт PPT как linux key 231 (`KEY_SEND`). AOSP-раскладка `Generic.kl`
+Устройство отдаёт PTT как linux key 231 (`KEY_SEND`). AOSP-раскладка `Generic.kl`
 не содержит ключ 231, поэтому производитель мог отдать его разными путями. Поэтому
 событие считается «нашим», если совпал **keycode** (`event.getKeyCode()`) **или**
 **scanCode** (`event.getScanCode()`); оба значения настраиваются. По умолчанию 231/231.
@@ -69,7 +69,8 @@ CameraManager.setTorchMode(cameraId, true/false)   // API 23+, наш случа
 (тот же путь, который использует PBMC: `LightService` + `setTorchMode`).
 `CameraService` требует для `setTorchMode` разрешение `android.permission.CAMERA`,
 поэтому оно объявлено и запрашивается при первом запуске.
-Пока фонарик горит, работает foreground-сервис — binder-клиент торча должен жить.
+Пока фонарик горит, работает foreground-сервис с постоянным уведомлением
+«Фонарик включён / Удерживать красную кнопку для выключения» — binder-клиент торча должен жить.
 Если процесс модуля убит, фонарик гаснет (так работает torch API), а следующее
 удержание снова его включает.
 
@@ -100,7 +101,7 @@ ppt-flashlight/
 │   ├── TorchService.java                    foreground-сервис, worker-поток
 │   ├── TorchController.java                 CameraManager.setTorchMode / sysfs fallback
 │   ├── MainActivity.java, ConfigWriter.java статус и калибровка
-│   ├── Const.java, L.java                   имена и лог с TAG PPTFlashlight
+│   ├── Const.java, L.java                   имена и лог с TAG PTTFlashlight
 ├── app/src/test/java/com/pptflashlight/HoldDetectorTest.java
 ├── app/libs/xposed-api-82.jar               классический Xposed API (compileOnly)
 ├── keystore/ppt-flashlight.jks              личный ключ подписи (в git не входит, см. §3)
@@ -146,16 +147,16 @@ Alias ключа — `pptflashlight`; сам пароль в репозитор�
 adb install -r app-release.apk
 ```
 
-1. Открыть приложение **PPT Flashlight** один раз, выдать разрешение на камеру.
-2. Xposed Installer → Модули → включить **PPT Flashlight**.
+1. Открыть приложение **PTT Flashlight** один раз, выдать разрешение на камеру.
+2. Xposed Installer → Модули → включить **PTT Flashlight**.
 3. Перезагрузить устройство.
 4. Проверить, что хук встал:
 
 ```bash
-adb logcat -s PPTFlashlight
-# PPTFlashlight: module loaded into system_server (pid ...)
-# PPTFlashlight: hooked com.android.server.input.InputManagerService.interceptKeyBeforeQueueing (1 overload(s))
-# PPTFlashlight: configuration: enabled=true keycode=231 scancode=231 holdMs=500 suppress=false ...
+adb logcat -s PTTFlashlight
+# PTTFlashlight: module loaded into system_server (pid ...)
+# PTTFlashlight: hooked com.android.server.input.InputManagerService.interceptKeyBeforeQueueing (1 overload(s))
+# PTTFlashlight: configuration: enabled=true keycode=231 scancode=231 holdMs=500 suppress=false ...
 ```
 
 ---
@@ -168,8 +169,8 @@ adb logcat -s PPTFlashlight
 | Ключ | По умолчанию | Смысл |
 |---|---|---|
 | `ppt_flashlight_enabled` | 1 | 0 — модуль не реагирует ни на что |
-| `ppt_flashlight_keycode` | 231 | keycode PPT (`KEY_SEND`) |
-| `ppt_flashlight_scancode` | 231 | scanCode PPT |
+| `ppt_flashlight_keycode` | 231 | keycode PTT (`KEY_SEND`) |
+| `ppt_flashlight_scancode` | 231 | scanCode PTT |
 | `ppt_flashlight_hold_ms` | 500 | порог удержания, мс (≥ порога → переключение) |
 | `ppt_flashlight_suppress` | 0 | 1 — «проглатывать» KEY_SEND (не отдавать приложению) |
 | `ppt_flashlight_sysfs_torch` | 0 | 1 — fallback через sysfs/`su` вместо camera2 |
@@ -195,30 +196,30 @@ adb shell settings get global ppt_flashlight_keycode
 ## 6. Диагностика
 
 ```bash
-adb logcat -c && adb logcat -s PPTFlashlight
+adb logcat -c && adb logcat -s PTTFlashlight
 ```
 
-Ожидаемая последовательность при удержании PPT ~1 с:
+Ожидаемая последовательность при удержании PTT ~1 с:
 
 ```
-I PPTFlashlight: PPT down (keycode 231, scanCode 231), waiting for release
-I PPTFlashlight: PPT held long enough, toggling flashlight
-I PPTFlashlight: toggle broadcast sent to com.pptflashlight.TorchReceiver
-I PPTFlashlight: toggle request received from system_server
-I PPTFlashlight: torch ON: torch on via camera2 (camera id 0)
+I PTTFlashlight: PTT down (keycode 231, scanCode 231), waiting for release
+I PTTFlashlight: PTT held long enough, toggling flashlight
+I PTTFlashlight: toggle broadcast sent to com.pptflashlight.TorchReceiver
+I PTTFlashlight: toggle request received from system_server
+I PTTFlashlight: torch ON: torch on via camera2 (camera id 0)
 ```
 
 Короткое нажатие:
 
 ```
-I PPTFlashlight: PPT down (keycode 231, scanCode 231), waiting for release
-I PPTFlashlight: PPT short press ignored (threshold 500 ms)
+I PTTFlashlight: PTT down (keycode 231, scanCode 231), waiting for release
+I PTTFlashlight: PTT short press ignored (threshold 500 ms)
 ```
 
-Если PPT вообще не распознаётся, в логе будет строка с настоящими кодами кнопки:
+Если PTT вообще не распознаётся, в логе будет строка с настоящими кодами кнопки:
 
 ```
-I PPTFlashlight: seen key keycode=0 scanCode=231 (not the configured PPT key 231 - ...)
+I PTTFlashlight: seen key keycode=0 scanCode=231 (not the configured PTT key 231 - ...)
 ```
 
 Тогда пропишите эти значения в `ppt_flashlight_keycode` / `ppt_flashlight_scancode`
@@ -230,13 +231,13 @@ I PPTFlashlight: seen key keycode=0 scanCode=231 (not the configured PPT key 231
 
 | Тест | Ожидаемо |
 |---|---|
-| PPT 100–200 мс | в логе `short press ignored`, фонарик не меняется |
-| PPT 400 мс | то же |
-| PPT 500 мс | одно переключение |
-| PPT 1 с | одно переключение |
-| PPT 3 с | одно переключение |
+| PTT 100–200 мс | в логе `short press ignored`, фонарик не меняется |
+| PTT 400 мс | то же |
+| PTT 500 мс | одно переключение |
+| PTT 1 с | одно переключение |
+| PTT 3 с | одно переключение |
 | повторное удержание | ещё одно переключение |
-| перезагрузка | в логе `module loaded into system_server` + `boot completed - PPT Flashlight is active` |
+| перезагрузка | в логе `module loaded into system_server` + `boot completed - PTT Flashlight is active` |
 | громкость ±, камера, питание | работают штатно |
 | экран выключен | удержание переключает фонарик |
 
@@ -258,7 +259,7 @@ I PPTFlashlight: seen key keycode=0 scanCode=231 (not the configured PPT key 231
 **Не проверено (нет устройства Kyocera E6810 в этой среде):**
 
 * фактическое переключение фонарика и точное значение keycode/scanCode, которое отдаёт
-  прошивка 5.572VZ для PPT-кнопки;
+  прошивка 5.572VZ для PTT-кнопки;
 * поведение штатной обработки KEY_SEND (нужно ли включать подавление);
 * работа sysfs-fallback через `su` (он выключен по умолчанию и остаётся экспериментальным).
 
@@ -278,10 +279,10 @@ I PPTFlashlight: seen key keycode=0 scanCode=231 (not the configured PPT key 231
 |---|---|
 | в логе нет `module loaded into system_server` | модуль не активирован в Xposed Installer или не было перезагрузки |
 | есть `module loaded`, нет `hooked ...` | в логе рядом будет ошибка `no interceptKeyBeforeQueueing method found` — пришлите её |
-| нет строк `PPT down` при нажатии | смотрите строки `seen key ...` и пропишите keycode/scanCode |
-| `PPT held long enough`, но фонарика нет | смотрите строку `torch ON/OFF: ...` — там причина (нет разрешения камеры, камера занята); проверьте кнопкой **Test torch** |
-| фонарик включается, но сразу гаснет | процесс модуля убивается ROM'ом; выключите оптимизацию батареи для PPT Flashlight |
-| штатное действие PPT мешает | `settings put global ppt_flashlight_suppress 1` |
+| нет строк `PTT down` при нажатии | смотрите строки `seen key ...` и пропишите keycode/scanCode |
+| `PTT held long enough`, но фонарика нет | смотрите строку `torch ON/OFF: ...` — там причина (нет разрешения камеры, камера занята); проверьте кнопкой **Test torch** |
+| фонарик включается, но сразу гаснет | процесс модуля убивается ROM'ом; выключите оптимизацию батареи для PTT Flashlight |
+| штатное действие PTT мешает | `settings put global ppt_flashlight_suppress 1` |
 
 ---
 
@@ -298,7 +299,7 @@ PBMC — универсальный комбайн (цепочки действ�
 
 | Файл | Что это |
 |---|---|
-| `dist/PPTFlashlight-1.0.apk` | готовый подписанный модуль (v1+v2 подписи), ставить через `adb install -r` |
+| `dist/PTTFlashlight-1.2.apk` | готовый подписанный модуль (v1+v2 подписи), ставить через `adb install -r` |
 | `dist/ppt-flashlight-source.zip` | полный проект Android Studio: исходники, тесты, `gradlew`, `assets/xposed_init`, `libs/xposed-api-82.jar` |
 | `keystore/ppt-flashlight.jks` | ключ подписи (alias и пароль `pptflashlight`). В репозиторий **не** попадает (`.gitignore`): это ключ, а не исходник. Нужен, чтобы обновления ставились поверх без переустановки |
 
@@ -364,11 +365,11 @@ adb logcat -b all -d | grep -i "pptflashlight" | tail -40
 ### Что в логе подтверждает, что модуль загрузился штатно
 
 ```bash
-adb shell su -c 'logcat -d -s PPTFlashlight' | head
+adb shell su -c 'logcat -d -s PTTFlashlight' | head
 ```
 ```
-I PPTFlashlight: module loaded into system_server (pid 1234)
-I PPTFlashlight: hooked com.android.server.input.InputManagerService.interceptKeyBeforeQueueing (1 overload(s))
-I PPTFlashlight: configuration: enabled=true keycode=231 scancode=231 holdMs=500 suppress=false …
+I PTTFlashlight: module loaded into system_server (pid 1234)
+I PTTFlashlight: hooked com.android.server.input.InputManagerService.interceptKeyBeforeQueueing (1 overload(s))
+I PTTFlashlight: configuration: enabled=true keycode=231 scancode=231 holdMs=500 suppress=false …
 ```
 Если после перезагрузки этих строк нет — модуль не активирован (или его выключил установщик).
